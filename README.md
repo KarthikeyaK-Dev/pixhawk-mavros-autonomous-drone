@@ -38,24 +38,14 @@ Complete DIY autonomous drone — airframe assembly, Pixhawk firmware flash, mot
 
 ## Architecture
 
-```
-┌──────────────┐    2.4 GHz    ┌──────────────┐
-│  FlySky RC   ├──────────────►│              │
-│  FS-i6X      │               │              │
-└──────────────┘               │              │   PWM    ┌──────────┐
-                               │   Pixhawk    ├─────────►│  ESC × 4 ├──►Motors
-┌──────────────┐    UART       │   (PX4)      │          └──────────┘
-│  BN-880 GPS  ├──────────────►│              │
-└──────────────┘               │              │
-                               └──────┬───────┘
-                                      │ MAVLink
-                                      │ (USB / UART)
-                                      ▼
-                               ┌──────────────┐           ┌─────────────────┐
-                               │  MAVROS      │◄──ROS 2──►│  Mission node   │
-                               │  (Pi 5)      │           │  (GPS waypoints,│
-                               └──────────────┘           │   offboard ctrl)│
-                                                          └─────────────────┘
+```mermaid
+flowchart LR
+    RC[FlySky FS-i6X RC] -.2.4 GHz.-> FC[Pixhawk FC<br/>PX4 Autopilot]
+    GPS[BN-880 GPS + Compass] -->|UART| FC
+    FC -->|PWM| ESC[ESC x 4]
+    ESC --> MOT[Brushless Motors x 4]
+    FC <-->|MAVLink<br/>USB / UART| MAV[MAVROS Bridge<br/>on Pi 5]
+    MAV <-->|ROS 2 topics| MIS[Mission Node<br/>GPS waypoints<br/>Offboard control]
 ```
 
 ---
